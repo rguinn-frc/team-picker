@@ -1558,5 +1558,125 @@
     "Losing Team": "Minnesota Wild",
     "Losing Player 1": "Nick",
     "Losing Player 2": "Ryan"
+  },
+  {
+    "matchup": "499196",
+    "date": "12/12/2026",
+    "Winning Team": "Washington Capitals",
+    "Winning Player 1": "Nick",
+    "Winning Player 2": "Dylan",
+    "Losing Team": "Anaheim Ducks",
+    "Losing Player 1": "Tom",
+    "Losing Player 2": "Ryan"
+  },
+  {
+    "matchup": "499196",
+    "date": "12/12/2026",
+    "Winning Team": "Los Angeles Kings",
+    "Winning Player 1": "Tom",
+    "Winning Player 2": "Dylan",
+    "Losing Team": "Detroit Red Wings",
+    "Losing Player 1": "Nick",
+    "Losing Player 2": "Ryan"
+  },
+  {
+    "matchup": "499196",
+    "date": "12/12/2026",
+    "Winning Team": "Ottawa Senators",
+    "Winning Player 1": "Nick",
+    "Winning Player 2": "Tom",
+    "Losing Team": "Utah Mammoth",
+    "Losing Player 1": "Ryan",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499202",
+    "date": "12/12/2026",
+    "Winning Team": "Dallas Stars",
+    "Winning Player 1": "Nick",
+    "Winning Player 2": "Ryan",
+    "Losing Team": "Minnesota Wild",
+    "Losing Player 1": "Tom",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499202",
+    "date": "12/12/2026",
+    "Winning Team": "Anaheim Ducks",
+    "Winning Player 1": "Ryan",
+    "Winning Player 2": "Dylan",
+    "Losing Team": "Vegas Golden Knights",
+    "Losing Player 1": "Nick",
+    "Losing Player 2": "Tom"
+  },
+  {
+    "matchup": "499202",
+    "date": "12/12/2026",
+    "Winning Team": "New York Islanders",
+    "Winning Player 1": "Tom",
+    "Winning Player 2": "Ryan",
+    "Losing Team": "Columbus Blue Jackets",
+    "Losing Player 1": "Nick",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499203",
+    "date": "12/12/2026",
+    "Winning Team": "New Jersey Devils",
+    "Winning Player 1": "Nick",
+    "Winning Player 2": "Ryan",
+    "Losing Team": "Nashville Predators",
+    "Losing Player 1": "Tom",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499203",
+    "date": "12/12/2026",
+    "Winning Team": "Ottawa Senators",
+    "Winning Player 1": "Nick",
+    "Winning Player 2": "Tom",
+    "Losing Team": "Anaheim Ducks",
+    "Losing Player 1": "Ryan",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499203",
+    "date": "12/12/2026",
+    "Winning Team": "Los Angeles Kings",
+    "Winning Player 1": "Tom",
+    "Winning Player 2": "Ryan",
+    "Losing Team": "Washington Capitals",
+    "Losing Player 1": "Nick",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499206",
+    "date": "12/13/2026",
+    "Winning Team": "Washington Capitals",
+    "Winning Player 1": "Tom",
+    "Winning Player 2": "Ryan",
+    "Losing Team": "Ottawa Senators",
+    "Losing Player 1": "Nick",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499206",
+    "date": "12/13/2026",
+    "Winning Team": "Carolina Hurricanes",
+    "Winning Player 1": "Nick",
+    "Winning Player 2": "Ryan",
+    "Losing Team": "Dallas Stars",
+    "Losing Player 1": "Tom",
+    "Losing Player 2": "Dylan"
+  },
+  {
+    "matchup": "499206",
+    "date": "12/13/2026",
+    "Winning Team": "Anaheim Ducks",
+    "Winning Player 1": "Ryan",
+    "Winning Player 2": "Dylan",
+    "Losing Team": "Pittsburgh Penguins",
+    "Losing Player 1": "Nick",
+    "Losing Player 2": "Tom"
   }
 ]
