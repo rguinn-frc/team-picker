@@ -3,7 +3,8 @@
 Fetch the current results from a Google Sheet and save them as JSON.
 
 This script expects the sheet to contain entries appended sequentially with a simple
-two‑column structure (label and value). Each entry begins with a row where the
+two‑column structure (label and value), in one or more column pairs anywhere on
+the first tab. Each entry begins with a row where the
 label column is "matchup" and is followed by rows for "date", "Winning Team",
 "Winning Player 1", "Winning Player 2", "Losing Team", "Losing Player 1",
 and "Losing Player 2". When a new "matchup" label is encountered, a new entry
@@ -22,6 +23,7 @@ The JSON output will be written to `results.json` in the repository root.
 import csv
 import json
 import os
+import sys
 from typing import List, Dict
 
 import requests
@@ -68,33 +70,57 @@ def parse_column_pair(rows: List[List[str]], label_col: int) -> List[Dict[str, s
     return entries
 
 
+def find_label_columns(rows: List[List[str]]) -> List[int]:
+    """Every column that holds a "matchup" label, left to right."""
+    cols = set()
+    for row in rows:
+        for col, cell in enumerate(row):
+            if cell.strip().lower() == "matchup":
+                cols.add(col)
+    return sorted(cols)
+
+
 def parse_entries(rows: List[List[str]]) -> List[Dict[str, str]]:
     """Group rows into entries.
 
-    Results live in label/value column pairs. Historically everything was in
-    columns A/B; newer entries are appended in D/E, then G/H, and so on (each
-    new pair starts three columns over, leaving a blank spacer column). Parse
-    every such pair, left to right, and concatenate the entries in order.
+    Results live in label/value column pairs (A/B, then D/E, and so on as new
+    pairs get started). Rather than assuming where the pairs sit, find every
+    column containing a "matchup" label and read its values from the column
+    just to the right. That way blocks can be moved, spaced unevenly, or have
+    unrelated columns between them. Pairs are parsed left to right and their
+    entries concatenated in order.
     """
-    max_cols = max((len(row) for row in rows), default=0)
     entries: List[Dict[str, str]] = []
-    for label_col in range(0, max_cols, 3):
+    for label_col in find_label_columns(rows):
         entries.extend(parse_column_pair(rows, label_col))
     return entries
+
+def column_name(col: int) -> str:
+    name = ""
+    col += 1
+    while col:
+        col, rem = divmod(col - 1, 26)
+        name = chr(65 + rem) + name
+    return name
 
 def main() -> None:
     if not SHEET_ID or SHEET_ID == "placeholder":
         print("SHEET_ID is not configured; skipping results fetch.")
         return
+    # Exit non-zero on any problem so the workflow run fails visibly (and
+    # skips the commit step) instead of quietly publishing bad data.
     try:
         rows = fetch_sheet_tsv(SHEET_ID)
-        entries = parse_entries(rows)
-        out_path = os.path.join(os.path.dirname(__file__), "results.json")
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(entries, f, indent=2)
-        print(f"Fetched {len(entries)} entries from sheet and wrote to results.json")
-    except Exception as e:
-        print(f"Failed to fetch or parse sheet: {e}")
+    except requests.RequestException as e:
+        sys.exit(f"Failed to fetch the sheet: {e}")
+    entries = parse_entries(rows)
+    if not entries:
+        sys.exit("Found no games in the sheet (no 'matchup' labels); leaving results.json unchanged.")
+    out_path = os.path.join(os.path.dirname(__file__), "results.json")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(entries, f, indent=2)
+    cols = ", ".join(column_name(c) for c in find_label_columns(rows))
+    print(f"Fetched {len(entries)} entries (label columns {cols}) and wrote results.json")
 
 if __name__ == "__main__":
     main()
