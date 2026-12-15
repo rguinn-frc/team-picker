@@ -3,10 +3,15 @@ name: Update results.json
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "0 6 * * *" # every day at midnight Central Time (06:00 UTC)
+    - cron: "17 * * * *" # every hour at :17 (off the busy top of the hour; GitHub often starts scheduled runs late)
 
 permissions:
   contents: write
+
+# Late scheduled runs can bunch up; run one at a time so they don't race to push
+concurrency:
+  group: pull-results
+  cancel-in-progress: false
 
 jobs:
   build:
