@@ -8,11 +8,13 @@
 //-------------------------------------------------------------
 // PLAYER FLAVOR
 //-------------------------------------------------------------
+// Colors are a validated set (dark surface, colorblind-checked in the
+// order Tom, Nick, Ryan, Dylan) — keep that order for chart series.
 const PLAYER_FLAVOR = {
-  Tom:   { emoji: "🦬", color: "#34d399" },
-  Ryan:  { emoji: "🌶️", color: "#f472b6" },
-  Nick:  { emoji: "🎯", color: "#38bdf8" },
-  Dylan: { emoji: "🦈", color: "#a78bfa" }
+  Tom:   { emoji: "🦬", color: "#10b981" },
+  Ryan:  { emoji: "🌶️", color: "#e24d8b" },
+  Nick:  { emoji: "🎯", color: "#2a8ff0" },
+  Dylan: { emoji: "🦈", color: "#9887ef" }
 };
 
 //-------------------------------------------------------------
@@ -45,7 +47,11 @@ const TAGLINES = [
   "Featuring the self-proclaimed best player in the group",
   "Run it back? (Dylan has left the chat)",
   "Not pay-to-win. Allegedly.",
-  "Lucky bounces not included (Ryan checked)"
+  "Lucky bounces not included (Ryan checked)",
+  "New game. Same grudges.",
+  "Season two. Same Sheet. Fresh excuses.",
+  "Every team unbanned. Every excuse revoked.",
+  "Now in NHL 27. Still not in therapy."
 ];
 
 //-------------------------------------------------------------
@@ -624,4 +630,111 @@ const SEED_SUFFIX_MESSAGES = {
 const MONTH_GARNISH = {
   0: "❄️", 1: "💘", 2: "🍀", 3: "🌧️", 4: "🌸", 5: "☀️",
   6: "🎆", 7: "🏖️", 8: "🍁", 9: "🎃", 10: "🦃", 11: "🎄"
+};
+
+//-------------------------------------------------------------
+// ARCHIVES — the season-in-review pages (nhl26.html, …).
+// Placeholders: {p} = player, {P} = PLAYER, {n} = the stat.
+//-------------------------------------------------------------
+// Plaque under the live standings linking to last season
+const LAST_SEASON_LINES = [
+  "Relive every game, every sweep, every excuse.",
+  "The podium is up. The excuses are archived.",
+  "Every stat, every sweep, one penalty box.",
+  "Bring tissues. Or trophy polish."
+];
+
+// Ribbon over the podium
+const PODIUM_RIBBONS = [
+  "{P}: CHAMPION OF THE KNOWN UNIVERSE",
+  "ALL HAIL {P}",
+  "{P} IS YOUR CHAMPION. DEAL WITH IT.",
+  "BOW. TO. {P}.",
+  "THE ERA OF {P}"
+];
+
+// One caption per podium step [1st, 2nd, 3rd] ...
+const PODIUM_CAPTIONS = [
+  ["Raise the Cup. Raise it higher.", "Undisputed. Unbearable. Unbelievable.", "Somebody get this man a parade."],
+  ["First loser. Best of the rest.", "So close. So, so close.", "Silver: gold's quieter cousin."],
+  ["Made the podium. Barely. Proudly.", "Bronze is still a metal.", "The last step that counts."]
+];
+// ... and each player's own versions, mixed in at double weight.
+const PODIUM_PERSONA = {
+  Tom: ["Podium Pack sold separately (he bought it)", "Premium edition, premium podium"],
+  Ryan: ["Exactly where he predicted (he predicted 1st)", "Robbed of a higher step by the bounces"],
+  Nick: ["Climbed with the better team, as the rules intend*", "Reached the podium during a commercial break"],
+  Dylan: ["Showed up just often enough to win it all", "Scouted the podium heights in advance"]
+};
+
+// The penalty box: 4th place serves a season-long minor
+const PENALTY_CALLS = [
+  "2:00 · Roughing the standings",
+  "2:00 · Delay of game (all season)",
+  "2:00 · Too many excuses on the ice",
+  "5:00 · Fighting the Sheet (the Sheet won)",
+  "2:00 · Interference with his own teammate",
+  "10:00 · Misconduct: losing (allegedly not on purpose)"
+];
+const PENALTY_PERSONA = {
+  Ryan: ["2:00 · Unsportsmanlike confidence", "2:00 · Arguing with the bounces", "10:00 · Self-ranking #1 from the box"],
+  Tom: ["2:00 · Illegal equipment (premium edition)", "2:00 · Pay-to-lose (refund pending)"],
+  Nick: ["2:00 · Delay of game (checking the football score)", "2:00 · Too many screens on the ice"],
+  Dylan: ["2:00 · Failure to log on", "2:00 · Leaving the lobby early (again)"]
+};
+
+// Season awards: generic quips, plus "key|Player" lines when the
+// winner's own reputation fits the award a little too well.
+const AWARD_QUIPS = {
+  mostGcd: ["The crown fits. Unfortunately.", "Sweeping is a lifestyle.", "{n} times nobody could stop him."],
+  "mostGcd|Dylan": ["Rarely online. Always dangerous.", "Logged on, swept, logged off. {n} times."],
+  "mostGcd|Tom": ["{n} sweeps, all premium-edition-certified (per Dylan)."],
+  "mostGcd|Nick": ["{n} sweeps*"],
+  "mostGcd|Ryan": ["He told you so. Repeatedly."],
+  mostLcd: ["{n} nights of character building.", "Somebody has to hold the floor down.", "The Sheet has a folder just for him."],
+  "mostLcd|Nick": ["Football season is long.", "Had the better team. Had a game on. Chose the game."],
+  "mostLcd|Ryan": ["{n} LCDs, every one the bounces' fault."],
+  heater: ["{n} straight. Untouchable.", "Briefly became a final boss."],
+  "heater|Tom": ["{n} straight. The premium edition's hot-streak DLC (per Dylan)."],
+  "heater|Nick": ["{n} straight. The football game must have been a blowout."],
+  skid: ["{n} straight Ls. A modern art piece.", "Kept losing. Kept queuing. Respect."],
+  "skid|Ryan": ["{n} straight. Hit every post in the building."],
+  "skid|Nick": ["{n} straight. Overtime in the other game, presumably."],
+  fastStart: ["Game 1 is his game.", "Shows up warmed up. Suspicious."],
+  "fastStart|Dylan": ["Already knew game 1's goalie ratings."],
+  slowStart: ["Game 1 is a warmup. Apparently.", "Still lacing up when the puck drops."],
+  "slowStart|Nick": ["Pregame show ran long.", "Game 1 kept overlapping with kickoff."],
+  "slowStart|Dylan": ["Still deciding whether to log on."],
+  closer: ["Owns game 3. Lives for the decider.", "Saves the best for last. Every time."],
+  underdog: ["Won with the worse team {n} times. Ratings are a suggestion.", "Allergic to fair fights."],
+  "underdog|Dylan": ["Won with the scouting report, not the roster."],
+  "underdog|Tom": ["Underdog on paper. Premium edition in practice (per Dylan)."],
+  unlucky: ["Lost {n} with the better team. Ouch.", "Had the roster. Didn't have the result."],
+  "unlucky|Ryan": ["Lost {n} with the better team. The Sheet finally backs him up. Sort of.", "Statistically unlucky. Or statistically something."],
+  "unlucky|Nick": ["Lost {n} with the better team. The second screen strikes again."],
+  duoBest: ["Finish each other's one-timers.", "Should probably start a podcast."],
+  duoWorst: ["Have tried communicating. It went badly.", "Couples therapy is recommended."],
+  rivalry: ["{n} wins over the same guy. Personal.", "Has his number. And his lunch money."],
+  teamMvp: ["The jersey that did the most winning.", "Retire this sweater."],
+  cursed: ["Do not pick this team. You will not pick this team.", "Haunted. Possibly literally."]
+};
+
+// Tale-of-the-tape footnotes
+const ARCHIVE_UPSET_LINES = [
+  "The ratings are a suggestion.",
+  "Paper strength: a rumor.",
+  "The balance algorithm is working. Too well."
+];
+
+// Double-tap the champion on an archive podium: a victory speech toast
+const CHAMP_SPEECHES = [
+  "🎤 {p} would like to thank the Sheet, his teammates, and nobody else.",
+  "🎤 {p}: \"I'd like to thank me. I couldn't have done it without me.\"",
+  "🎤 {p} is too emotional to speak. (He is smirking.)"
+];
+const CHAMP_SPEECH_PERSONA = {
+  Dylan: ["🎤 Dylan would like to thank his couch, his scouting reports, and the logout button.", "🎤 Dylan: \"One speech. No encore.\""],
+  Tom: ["🎤 Tom would like to thank the premium edition. Dylan would like a recount."],
+  Ryan: ["🎤 Ryan: \"As I have said many, many times.\""],
+  Nick: ["🎤 Nick would like to thank the rules, the better team, and the second screen.*"]
 };

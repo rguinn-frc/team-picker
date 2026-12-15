@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0906">
+    <title>NHL 26 Hall of Fame · Chel Matchups</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏆</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@600;800&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="archive.css">
+    <script>
+        // A frozen snapshot of the season: every game before NHL 27 came out (12/11/2026).
+        window.ARCHIVE_CONFIG = {
+            game: "NHL 26",
+            results: "archive/nhl26-results.json",
+            teams: "archive/nhl26-teams.json"
+        };
+    </script>
+</head>
+<body class="page-archive">
+    <div class="container arc">
+        <nav class="arc-nav">
+            <a href="./">← Back to NHL 27</a>
+        </nav>
+
+        <header class="arc-head">
+            <div class="arc-kicker">The Chel Matchups Archives</div>
+            <h1 class="arc-title" id="arcTitle">NHL 26</h1>
+            <div class="arc-sub">Season in Review · Hall of Fame</div>
+            <div class="arc-dates" id="arcDates">Loading the archives…</div>
+        </header>
+
+        <!-- The over-the-top podium: curtains, spotlights, a crown drop -->
+        <section class="stage" id="podium" aria-label="Final podium"></section>
+        <div id="cupPlate"></div>
+        <div id="penaltyBox"></div>
+
+        <h2 class="section-head">📊 Tale of the Tape</h2>
+        <div class="tiles" id="tape"></div>
+
+        <h2 class="section-head">📋 Final Standings</h2>
+        <div class="card" id="finalTable"></div>
+
+        <h2 class="section-head">🏁 The GCD Race</h2>
+        <div class="card chart-card">
+            <p class="card-sub">Running GCD count after every session. Hover, tap, or use the arrow keys for the tally at any point.</p>
+            <div class="legend" id="raceLegend"></div>
+            <div class="chart" id="raceChart"></div>
+            <details class="table-view">
+                <summary>Table view · every sweep in order</summary>
+                <div id="raceTable"></div>
+            </details>
+        </div>
+
+        <h2 class="section-head">🧬 The Season Strip</h2>
+        <div class="card chart-card">
+            <p class="card-sub">One cell per session, oldest on the left: how many of the three games each player won.</p>
+            <div id="strip"></div>
+        </div>
+
+        <h2 class="section-head">🏅 Season Awards</h2>
+        <div class="awards" id="awards"></div>
+
+        <div class="two-up">
+            <div>
+                <h2 class="section-head">🤝 Duo Chemistry</h2>
+                <div class="card chart-card">
+                    <p class="card-sub">Win rate when paired as teammates, measured from .500.</p>
+                    <div id="duos"></div>
+                </div>
+            </div>
+            <div>
+                <h2 class="section-head">⚔️ Head to Head</h2>
+                <div class="card chart-card">
+                    <p class="card-sub">Read across: the row player's wins–losses against the column player.</p>
+                    <div id="h2h"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-up">
+            <div>
+                <h2 class="section-head">🗓️ When We Played</h2>
+                <div class="card chart-card">
+                    <p class="card-sub">Nights on the ice per month.</p>
+                    <div class="chart" id="calendar"></div>
+                    <div id="weekdays"></div>
+                </div>
+            </div>
+            <div>
+                <h2 class="section-head">🏒 The Jerseys</h2>
+                <div class="card" id="teams"></div>
+            </div>
+        </div>
+
+        <h2 class="section-head">📜 Every Game</h2>
+        <div id="logFilters"></div>
+        <div id="log"></div>
+
+        <footer>
+            <p class="fine-print">
+                The <em>NHL 26</em> era: every result logged before NHL 27 came out (12/11/2026), frozen
+                for posterity. Rankings: GCDs, then wins, then fewer LCDs. "Better team" uses the
+                final 2025–26 standings. The Sheet remembers everything; this page remembers it louder.
+                <a href="./">Back to the live matchups →</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="content.js"></script>
+    <script src="core.js"></script>
+    <script src="archive.js"></script>
+</body>
+</html>

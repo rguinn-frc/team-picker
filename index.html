@@ -3,18 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#070b14">
+    <meta name="theme-color" content="#080b12">
     <title>Chel Matchups</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏒</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:ital,wght@0,400;0,600;0,700;1,400&family=Rye&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Rye&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="page-live">
+    <div class="rink-lines" aria-hidden="true"></div>
     <div class="container">
-        <header>
+        <header class="masthead">
             <h1 id="appTitle"><span class="puck">🏒</span> CHEL MATCHUPS</h1>
+            <div class="season-row">
+                <span class="season-pill">NHL 27</span>
+                <a class="archive-chip" href="nhl26.html">🏛️ NHL 26 archive</a>
+            </div>
             <p id="tagline"></p>
         </header>
 
@@ -25,59 +30,68 @@
              Same for everyone all day; new format tomorrow. -->
         <div id="recentSpotlight"></div>
 
-        <!-- Seed / sync controls -->
-        <div class="seed-bar">
-            <p id="hourRangeDisplay"></p>
-            <p id="seedDrift" class="seed-drift"></p>
-            <div class="seed-controls">
-                <button id="backBtn" title="Previous hour's slate">◀ prev</button>
-                <button id="nowBtn" title="Jump back to the live hour">now</button>
-                <button id="rerollBtn" title="Next hour's slate">next ▶</button>
-                <button id="mirrorBtn" title="Flip which side Nick's duo plays in every game">⇆ mirror</button>
-            </div>
-            <details class="seed-advanced">
-                <summary>⚙ custom seed</summary>
-                <div class="seed-advanced-row">
-                    <input id="seedInput" type="number" inputmode="numeric" placeholder="Enter seed">
-                    <button id="generateBtn">Go</button>
+        <main class="layout">
+            <section class="col-play" aria-labelledby="slateHead">
+                <h2 class="section-head" id="slateHead">🎮 Tonight's Slate</h2>
+
+                <!-- Seed / sync controls -->
+                <div class="seed-bar">
+                    <div class="seed-info">
+                        <p id="hourRangeDisplay"></p>
+                        <p id="seedDrift" class="seed-drift"></p>
+                    </div>
+                    <div class="seed-controls">
+                        <button id="backBtn" title="Previous hour's slate">◀ prev</button>
+                        <button id="nowBtn" title="Jump back to the live hour">now</button>
+                        <button id="rerollBtn" title="Next hour's slate">next ▶</button>
+                        <button id="mirrorBtn" title="Flip which side Nick's duo plays in every game">⇆ mirror</button>
+                    </div>
+                    <details class="seed-advanced">
+                        <summary>⚙ custom seed</summary>
+                        <div class="seed-advanced-row">
+                            <input id="seedInput" type="number" inputmode="numeric" placeholder="Enter seed">
+                            <button id="generateBtn">Go</button>
+                        </div>
+                    </details>
                 </div>
-            </details>
-        </div>
 
-        <!-- "Days without chel" sign (only after a 3+ day drought) -->
-        <div id="droughtSign"></div>
+                <!-- "Days without chel" sign (only after a 3+ day drought) -->
+                <div id="droughtSign"></div>
 
-        <!-- Tonight's slate -->
-        <h2 class="section-head">🎮 Tonight's Slate</h2>
-        <div id="matchups"></div>
-        <p class="hint">Tap a team to mark the winner · ⇄ swaps sides for one game</p>
+                <div id="matchups"></div>
+                <p class="hint">Tap a team to mark the winner · ⇄ swaps sides for one game</p>
 
-        <div class="copy-row">
-            <button id="copyResultsBtn">📋 Copy Results → The Sheet</button>
-        </div>
+                <div class="copy-row">
+                    <button id="copyResultsBtn">📋 Copy Results → The Sheet</button>
+                </div>
+            </section>
 
-        <!-- Standings -->
-        <h2 class="section-head">🏆 Standings</h2>
-        <div id="standings"></div>
+            <aside class="col-board">
+                <h2 class="section-head">🏆 Standings <span class="section-sub" id="standingsSub"></span></h2>
+                <div id="standings"></div>
+                <div id="lastSeason"></div>
 
-        <!-- Recent sessions -->
-        <h2 class="section-head">📜 Recent Nights</h2>
-        <div id="sessions"></div>
+                <h2 class="section-head">📜 Recent Nights</h2>
+                <div id="sessions"></div>
+            </aside>
+        </main>
 
         <footer>
             <p id="fortune"></p>
             <p id="nextBirthday"></p>
             <p class="fine-print">
-                Three-game 2v2 round-robin for <em>NHL 26</em>. The seed is the current hour, so the whole
+                Three-game 2v2 round-robin for <em>NHL 27</em>. The seed is the current hour, so the whole
                 crew sees the same slate no matter where they are. <b>GCD</b> = won all three
-                (bow down) · <b>LCD</b> = lost all three (point and laugh). OP teams
-                (TBL, COL, EDM, WPG) are banned. Nick's duo defaults to the higher-rated team —
+                (bow down) · <b>LCD</b> = lost all three (point and laugh). Every team is in play
+                (for now). Nick's duo defaults to the higher-rated team —
                 that's the rules, we don't make them. The Sheet remembers everything.
+                <a href="nhl26.html">NHL 26 archive →</a>
             </p>
         </footer>
     </div>
 
     <script src="content.js"></script>
+    <script src="core.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

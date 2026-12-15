@@ -1,17 +1,17 @@
 //=============================================================
-// APP.JS — Chel Matchups
+// APP.JS — Chel Matchups (the live page)
 // The seed math (hours since epoch) and the copy-to-sheet
 // format are load-bearing: they keep every client in sync and
 // feed the Google Sheet pipeline. Change them with care.
+// Shared helpers (sessions, RNG, effects) live in core.js.
 //=============================================================
 
 //-------------------------------------------------------------
 // CONFIG
 //-------------------------------------------------------------
 const ENABLE_LIVE_STATS = true;
-const BANNED_ABBRS = ["TBL", "COL", "EDM", "WPG"]; // Lightning, Avalanche, Oilers, Jets
+const BANNED_ABBRS = []; // every team is in play (NHL 26 banned TBL, COL, EDM, WPG)
 const PARTNERS = ["Ryan", "Tom", "Dylan"]; // Nick's possible partners
-const PLAYERS = ["Tom", "Ryan", "Nick", "Dylan"];
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/1ZS1sG6XIYgm1bOeSSqkQ8kQRUQyzImOlMWao6Nk0YLw/edit";
 
 // Runtime state
@@ -67,51 +67,11 @@ const FALLBACK_TEAMS = [
 ];
 
 //-------------------------------------------------------------
-// DATA LOADING
-//-------------------------------------------------------------
-async function fetchLiveTeamStatsViaProxy() {
-  const resp = await fetch("teams.json", { cache: "no-cache" });
-  if (!resp.ok) throw new Error("teams.json fetch failed: " + resp.status);
-  return resp.json();
-}
-
-async function loadResults() {
-  try {
-    const resp = await fetch("results.json", { cache: "no-cache" });
-    if (!resp.ok) throw new Error("results.json fetch failed");
-    const data = await resp.json();
-    return Array.isArray(data) ? data : [];
-  } catch (err) {
-    console.warn("Could not load results.json", err.message);
-    return [];
-  }
-}
-
-//-------------------------------------------------------------
-// RATINGS + SEEDED RNG + MATCHUP GENERATOR
+// MATCHUP GENERATOR
 // (deterministic: the same seed must produce the same slate on
-//  every client — change nothing here without everyone updating)
+//  every client — change nothing here without everyone updating;
+//  createLCG + computeRatings live in core.js)
 //-------------------------------------------------------------
-function computeRatings(list) {
-  return list.map(t => {
-    let ppg = Number(t.ppg);
-    if (!Number.isFinite(ppg) || ppg <= 0) {
-      ppg = Number(t.pts || 0);
-    }
-    return { ...t, ppg, rating: ppg };
-  });
-}
-
-function createLCG(seed) {
-  const m = 2147483647;
-  const a = 16807;
-  let state = seed % m;
-  return () => {
-    state = (state * a) % m;
-    return state / m;
-  };
-}
-
 function generateMatchups(seed) {
   const ratedAll = computeRatings(
     teams.filter(t => !BANNED_ABBRS.includes(t.abbr))
@@ -195,36 +155,6 @@ function assignPartners(seed, count) {
 }
 
 //-------------------------------------------------------------
-// DAY SEED HELPERS — everything "novel" is picked from the
-// Central-Time calendar date, so the whole crew sees the same
-// banner / fortune / tagline all day, and a fresh one tomorrow.
-//-------------------------------------------------------------
-function chicagoDateString(d = new Date()) {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Chicago",
-    year: "numeric", month: "2-digit", day: "2-digit"
-  }).format(d); // "MM/DD/YYYY"
-}
-
-function hashString(str) {
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h >>> 0;
-}
-
-function dailyRng(extra = "") {
-  const key = chicagoDateString() + "|" + extra;
-  return createLCG((hashString(key) % 2147483646) + 1);
-}
-
-function pick(rng, arr) {
-  return arr[Math.floor(rng() * arr.length)];
-}
-
-//-------------------------------------------------------------
 // SEED HANDLING
 //-------------------------------------------------------------
 function getSeed() {
@@ -250,13 +180,13 @@ function updateHourRangeDisplay(seed) {
   const endHr = chi(endUtc, { hour: "numeric", hour12: true });
   const sameMeridiem = startHr.slice(-2) === endHr.slice(-2);
   const range = sameMeridiem ? `${startHr.replace(/ (AM|PM)/, "")}–${endHr}` : `${startHr}–${endHr}`;
-  displayEl.innerHTML = `<span class="seed-chip">SEED ${seed}</span> ${dateStr} · ${range} CT`;
+  displayEl.innerHTML = `<span class="seed-chip">SEED ${seed}</span><span class="seed-when">${dateStr} · ${range} CT</span>`;
 
   const liveSeed = Math.floor(Date.now() / 3600000);
   const driftEl = document.getElementById("seedDrift");
   if (driftEl) {
     if (seed === liveSeed) {
-      driftEl.textContent = "⏱️ live hour — everyone sees this slate";
+      driftEl.innerHTML = `<span class="live-dot"></span>LIVE · everyone sees this slate`;
       driftEl.className = "seed-drift live";
     } else {
       const diff = seed - liveSeed;
@@ -330,8 +260,9 @@ function renderMatchups(matchups, seed, options = {}) {
 
     function paint() {
       const info = currentMatchInfo[index];
+      const others = getOpposingPlayers(info.partner).join(" + ");
       sideNick.innerHTML = `<div class="duo-tag">🎯 Nick + ${info.partner}</div>` + teamCardHTML(info.nickTeam);
-      sideOther.innerHTML = `<div class="duo-tag ghost">&nbsp;</div>` + teamCardHTML(info.otherTeam);
+      sideOther.innerHTML = `<div class="duo-tag other">${others}</div>` + teamCardHTML(info.otherTeam);
       sideNick.dataset.abbr = info.nickTeam.abbr;
       sideOther.dataset.abbr = info.otherTeam.abbr;
       sideNick.classList.add("nick-side");
@@ -350,6 +281,7 @@ function renderMatchups(matchups, seed, options = {}) {
     function applyWinner() {
       const w = results[index];
       [sideNick, sideOther].forEach(s => s.classList.toggle("winner", s.dataset.abbr === w));
+      card.classList.toggle("decided", !!w);
     }
 
     sideNick.addEventListener("click", () => { results[index] = sideNick.dataset.abbr; applyWinner(); });
@@ -376,80 +308,8 @@ function renderMatchups(matchups, seed, options = {}) {
 }
 
 //-------------------------------------------------------------
-// SCOREBOARD MATH
+// SCOREBOARD EXTRAS
 //-------------------------------------------------------------
-const GAMES_PER_SESSION = 3;
-
-// Split sheet entries into sessions of (at most) three games.
-// Usually one seed = one session, but two sessions can land on the same seed
-// (e.g. a slate copied after the hour rolled over), so a seed's games are
-// chunked in sheet order rather than lumped together.
-// Returns sessions oldest → newest: { key, seed, games, date }.
-function buildSessions(entries) {
-  const open = {};      // seed -> session still collecting games
-  const sessions = [];
-  entries.forEach(entry => {
-    const seed = String(entry.matchup);
-    let s = open[seed];
-    if (!s || s.games.length >= GAMES_PER_SESSION) {
-      const n = sessions.filter(x => x.seed === seed).length;
-      s = { key: n ? `${seed}#${n + 1}` : seed, seed, idx: n, games: [], date: entry.date || null };
-      open[seed] = s;
-      sessions.push(s);
-    }
-    s.games.push(entry);
-  });
-  return sessions.sort((a, b) => (parseInt(a.seed) - parseInt(b.seed)) || (a.idx - b.idx));
-}
-
-const wonGame = (e, p) => [e["Winning Player 1"], e["Winning Player 2"]].includes(p);
-const lostGame = (e, p) => [e["Losing Player 1"], e["Losing Player 2"]].includes(p);
-
-function sweptAll(session, p) {
-  return session.games.length >= GAMES_PER_SESSION && session.games.every(e => wonGame(e, p));
-}
-
-function sweptBy(session, p) {
-  return session.games.length >= GAMES_PER_SESSION && session.games.every(e => lostGame(e, p));
-}
-
-function computeScoreboard(entries) {
-  const stats = {};
-  PLAYERS.forEach(p => {
-    stats[p] = { wins: 0, losses: 0, gcds: 0, lcds: 0 };
-  });
-  entries.forEach(entry => {
-    const winners = [entry["Winning Player 1"], entry["Winning Player 2"]].filter(Boolean);
-    const losers = [entry["Losing Player 1"], entry["Losing Player 2"]].filter(Boolean);
-    PLAYERS.forEach(p => {
-      if (winners.includes(p)) stats[p].wins += 1;
-      if (losers.includes(p)) stats[p].losses += 1;
-    });
-  });
-  buildSessions(entries).forEach(session => {
-    PLAYERS.forEach(p => {
-      if (sweptAll(session, p)) stats[p].gcds += 1;
-      if (sweptBy(session, p)) stats[p].lcds += 1;
-    });
-  });
-  return stats;
-}
-
-function parseEntryDate(str) {
-  // "MM/DD/YYYY"
-  if (!str) return null;
-  const m = String(str).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!m) return null;
-  return new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
-}
-
-function daysAgo(dateStr) {
-  const d = parseEntryDate(dateStr);
-  if (!d) return null;
-  const today = parseEntryDate(chicagoDateString());
-  return Math.max(0, Math.round((today - d) / 86400000));
-}
-
 // Per-player extras: last GCD/LCD dates + per-game streak
 function computeExtras(entries) {
   const extras = {};
@@ -484,68 +344,6 @@ function computeExtras(entries) {
   });
 
   return extras;
-}
-
-// Personality stats pulled from the Sheet. "Better team" uses current
-// team ratings (end-of-season points pace), which is close enough to
-// how the slate assigned teams at the time.
-function computePersonaStats(entries) {
-  const rating = Object.fromEntries(computeRatings(allTeams).map(t => [t.name, t.rating]));
-  const sessions = buildSessions(entries);
-  const per = {};
-  PLAYERS.forEach(p => per[p] = { betterTeam: 0, lostWithBetter: 0 });
-
-  entries.forEach(e => {
-    const wr = rating[e["Winning Team"]], lr = rating[e["Losing Team"]];
-    if (wr == null || lr == null || wr === lr) return;
-    PLAYERS.forEach(p => {
-      const won = wonGame(e, p), lost = lostGame(e, p);
-      if (!won && !lost) return;
-      const mine = won ? wr : lr, theirs = won ? lr : wr;
-      if (mine > theirs) per[p].betterTeam++;
-      if (lost && mine > theirs) per[p].lostWithBetter++;
-    });
-  });
-
-  // Nick's asterisk: GCDs where his side had the better team in every game
-  const nickGcds = sessions.filter(s => sweptAll(s, "Nick"));
-  const nickAllBetter = nickGcds.filter(s =>
-    s.games.every(e => (rating[e["Winning Team"]] ?? 0) > (rating[e["Losing Team"]] ?? 0))
-  ).length;
-
-  // Nights, run-it-backs, and how long since anyone last played
-  const byDate = {};
-  sessions.forEach(s => { if (s.date) (byDate[s.date] ||= []).push(s); });
-  const dates = Object.keys(byDate);
-  const runBackNights = dates.filter(d => byDate[d].length > 1).length;
-  const lastDate = dates.slice().sort((a, b) => parseEntryDate(b) - parseEntryDate(a))[0] || null;
-
-  return {
-    per,
-    nickGcdCount: nickGcds.length,
-    nickAllBetter,
-    nights: dates.length,
-    runBackNights,
-    daysSinceLastSession: lastDate ? daysAgo(lastDate) : null
-  };
-}
-
-function getGcdTitle(count) {
-  if (count === 0) return "";
-  return GCD_TITLES[Math.min(count, GCD_TITLES.length - 1)];
-}
-
-function getLcdTitle(count) {
-  if (count === 0) return "";
-  return LCD_TITLES[Math.min(count, LCD_TITLES.length - 1)];
-}
-
-function titleTier(count) {
-  if (count >= 20) return "mythic";
-  if (count >= 15) return "diamond";
-  if (count >= 10) return "gold";
-  if (count >= 5) return "silver";
-  return "bronze";
 }
 
 //-------------------------------------------------------------
@@ -674,7 +472,7 @@ const bannerRenderers = {
     return `
       <div class="banner gazette ${ctx.isGcd ? "gz-gold" : "gz-red"}">
         <div class="gz-masthead">The Chel Gazette</div>
-        <div class="gz-dateline"><span>VOL. MMXXVI</span><span>${ctx.date}</span><span>PRICE: 1 DIGNITY</span></div>
+        <div class="gz-dateline"><span>VOL. XXVII</span><span>${ctx.date}</span><span>PRICE: 1 DIGNITY</span></div>
         <div class="gz-headline">${ctx.headline}!</div>
         <div class="gz-deck">${ctx.nickname}, ${ctx.flourish}, ${ctx.isGcd ? "sweeps the night" : "swept by everyone"} — full story below</div>
         <div class="gz-body">
@@ -786,7 +584,7 @@ function renderBanner(recent, stats) {
   }
 
   if (ctx.isGcd && recent.player === "Nick" && recent.games) {
-    const rating = Object.fromEntries(computeRatings(allTeams).map(t => [t.name, t.rating]));
+    const rating = ratingMap(allTeams);
     const better = recent.games.filter(e => (rating[e["Winning Team"]] ?? 0) > (rating[e["Losing Team"]] ?? 0)).length;
     html += `<div class="fine-print-strip">*Fine print: Nick had the better team in ${better} of ${recent.games.length} games. A football game was also on.</div>`;
   }
@@ -811,42 +609,13 @@ function renderBanner(recent, stats) {
 // big rank numbers, throne-to-rock-bottom labels, and a
 // "distance to the player above you" line on every card.
 //-------------------------------------------------------------
-// One small personality touch per player card: a badge, or for Nick, an asterisk.
-// Hover titles carry the receipts for anyone who wants them.
-function personaBits(p, index, persona) {
-  const out = { badge: "", gcdSuffix: "" };
-  if (!persona) return out;
-  const me = persona.per[p];
-
-  if (p === "Tom") {
-    out.badge = '<span class="pc-badge premium" title="Allegedly pay-to-win (source: Dylan)">💳 PREMIUM EDITION</span>';
-  }
-  if (p === "Ryan") {
-    const luck = `Lost ${me.lostWithBetter} of ${me.betterTeam} games with the better team. Unlucky, apparently.`;
-    out.badge = index === 0
-      ? `<span class="pc-badge mirror" title="${luck}">🪞 "as I predicted"</span>`
-      : `<span class="pc-badge mirror" title="${luck}">🪞 self-ranked #1</span>`;
-  }
-  if (p === "Nick" && persona.nickGcdCount > 0) {
-    out.gcdSuffix = `<sup class="asterisk" title="${persona.nickAllBetter} of ${persona.nickGcdCount} came with the better team in all three games">*</sup>`;
-  }
-  if (p === "Dylan") {
-    out.badge = `<span class="pc-badge homebody" title="Runs it back on ${persona.runBackNights} of ${persona.nights} nights">🛋️ one and done</span>`;
-  }
-  return out;
-}
-
 function renderStandings(stats, extras, persona) {
   const container = document.getElementById("standings");
   if (!container) return;
 
-  const sortedPlayers = [...PLAYERS].sort((a, b) => {
-    if (stats[b].gcds !== stats[a].gcds) return stats[b].gcds - stats[a].gcds;
-    if (stats[b].wins !== stats[a].wins) return stats[b].wins - stats[a].wins;
-    return stats[a].lcds - stats[b].lcds;
-  });
-
+  const sortedPlayers = rankPlayers(stats);
   const maxLcds = Math.max(...PLAYERS.map(p => stats[p].lcds));
+  const champ = ARCHIVES[ARCHIVES.length - 1];
 
   container.innerHTML = "";
   sortedPlayers.forEach((p, index) => {
@@ -874,8 +643,10 @@ function renderStandings(stats, extras, persona) {
       } else if (a.wins !== s.wins) {
         const d = a.wins - s.wins;
         gapLine = `▲ tied on GCDs — ${d} win${d === 1 ? "" : "s"} behind ${above}`;
-      } else {
+      } else if (a.lcds !== s.lcds) {
         gapLine = `▲ dead even with ${above} — fewer LCDs breaks the tie`;
+      } else {
+        gapLine = `▲ tied with ${above} on literally everything`;
       }
     }
 
@@ -890,7 +661,7 @@ function renderStandings(stats, extras, persona) {
         ? `😅 last GCD <b>${gcdAgo}d</b> ago (drought alert)`
         : `👑 last GCD <b>${gcdAgo === 0 ? "today" : gcdAgo + "d ago"}</b>`);
     } else if (s.gcds === 0) {
-      droughtBits.push(`🚫 has literally never had a GCD`);
+      droughtBits.push(`🚫 no GCD yet in ${CURRENT_SEASON.game}`);
     }
     if (lcdAgo !== null && lcdAgo <= 14) {
       droughtBits.push(`💀 last LCD <b>${lcdAgo === 0 ? "today" : lcdAgo + "d ago"}</b> (still fresh)`);
@@ -910,6 +681,9 @@ function renderStandings(stats, extras, persona) {
     card.dataset.player = p;
     const isBirthday = birthdayPlayersToday().includes(p);
     const bits = personaBits(p, index, persona);
+    const champBadge = champ && champ.champ === p
+      ? `<a class="pc-badge champ" href="${champ.href}" title="${champ.game} champion · ${champ.gcds} GCDs">🏆 ${champ.game} champ</a>`
+      : "";
     card.innerHTML = `
       <div class="pc-rankcol">
         <div class="pc-ranknum">${index + 1}</div>
@@ -922,14 +696,15 @@ function renderStandings(stats, extras, persona) {
           ${isBirthday ? '<span class="pc-badge bday">🎂 BIRTHDAY</span>' : ""}
           ${isLeader ? '<span class="pc-badge king">👑 KING</span>' : ""}
           ${hasMaxLcds && !isLeader ? '<span class="pc-badge help">🆘 needs help</span>' : ""}
+          ${champBadge}
           ${bits.badge}
           ${streakBit}
         </div>
         <div class="pc-gap">${gapLine}</div>
-        <div class="pc-titles">
+        ${gcdTitle || lcdTitle ? `<div class="pc-titles">
           ${gcdTitle ? `<span class="pc-title gcd tier-${titleTier(s.gcds)}">“${gcdTitle}”</span>` : ""}
           ${lcdTitle ? `<span class="pc-title lcd tier-${titleTier(s.lcds)}">“${lcdTitle}”</span>` : ""}
-        </div>
+        </div>` : ""}
         <div class="pc-stats">
           <div class="pc-stat gcd">
             <div class="num">${s.gcds}${bits.gcdSuffix}</div><div class="lbl">GCD</div>
@@ -954,19 +729,38 @@ function renderStandings(stats, extras, persona) {
     `;
 
     // easter egg: double-tap a player card = signature emoji burst
-    let taps = 0, tapTimer = null;
-    card.addEventListener("click", () => {
-      taps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { taps = 0; }, 1500);
-      if (taps >= 2) {
-        taps = 0;
-        burstEmoji(card, flavor.emoji);
-      }
-    });
+    onDoubleTap(card, () => burstEmoji(card, flavor.emoji));
 
     container.appendChild(card);
   });
+}
+
+// Little subtitle beside the Standings heading: "NHL 27 · 4 nights in"
+function renderStandingsSub(persona) {
+  const el = document.getElementById("standingsSub");
+  if (!el) return;
+  const n = persona ? persona.nights : 0;
+  el.textContent = n
+    ? `${CURRENT_SEASON.game} · ${n} night${n === 1 ? "" : "s"} in`
+    : `${CURRENT_SEASON.game} · fresh ice`;
+}
+
+// "Last season" plaque under the standings, linking to the archive
+function renderLastSeason() {
+  const el = document.getElementById("lastSeason");
+  const champ = ARCHIVES[ARCHIVES.length - 1];
+  if (!el || !champ) return;
+  const flavor = PLAYER_FLAVOR[champ.champ] || { emoji: "🏆" };
+  const line = pick(dailyRng("lastseason"), LAST_SEASON_LINES);
+  el.innerHTML = `
+    <a class="last-season" href="${champ.href}">
+      <span class="ls-icon" aria-hidden="true">🏛️</span>
+      <span class="ls-text">
+        <b>${champ.game} is in the books.</b>
+        ${flavor.emoji} ${champ.champ} took the title with ${champ.gcds} GCDs. <i>${line}</i>
+      </span>
+      <span class="ls-go">Hall of Fame →</span>
+    </a>`;
 }
 
 //-------------------------------------------------------------
@@ -975,17 +769,21 @@ function renderStandings(stats, extras, persona) {
 function renderSessions(entries) {
   const container = document.getElementById("sessions");
   if (!container) return;
-  const recent = buildSessions(entries)
+  const all = buildSessions(entries);
+  const recent = all
     .filter(s => s.games.length >= GAMES_PER_SESSION)
     .reverse()
     .slice(0, 6);
 
-  if (!recent.length) { container.innerHTML = ""; return; }
+  if (!recent.length) {
+    container.innerHTML = `<p class="empty-note">No nights logged in ${CURRENT_SEASON.game} yet. The Sheet is waiting.</p>`;
+    return;
+  }
 
   // A session is a "run it back" if an earlier session happened the same night
   const seenPerNight = {};
   const nightIndex = new Map();
-  buildSessions(entries).forEach(s => {
+  all.forEach(s => {
     seenPerNight[s.date] = (seenPerNight[s.date] || 0) + 1;
     nightIndex.set(s.key, seenPerNight[s.date]);
   });
@@ -1060,7 +858,7 @@ function renderDailyFlavor() {
 }
 
 //-------------------------------------------------------------
-// BIRTHDAYS — a cake card on the day (one candle per GCD, tap to
+// BIRTHDAYS — a cake card on the day (one candle per career GCD, tap to
 // blow them out), plus a countdown in the footer the rest of the year.
 //-------------------------------------------------------------
 function birthdayPlayersToday() {
@@ -1089,6 +887,7 @@ function renderNextBirthday() {
   el.innerHTML = `🎂 next birthday: <b>${upcoming.p}</b> ${when} <span>(${BIRTHDAYS[upcoming.p]})</span>`;
 }
 
+// `stats` here are CAREER stats (every game ever), not just this season.
 function renderBirthday(stats) {
   const container = document.getElementById("birthday");
   if (!container) return;
@@ -1154,54 +953,11 @@ function renderBirthday(stats) {
 }
 
 //-------------------------------------------------------------
-// EMOJI EFFECTS
-//-------------------------------------------------------------
-function rainEmoji(el, emojis, count = 18) {
-  if (!el) return;
-  for (let i = 0; i < count; i++) {
-    const s = document.createElement("span");
-    s.className = "rain-emoji";
-    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-    s.style.left = Math.random() * 100 + "%";
-    s.style.animationDuration = (2.5 + Math.random() * 3) + "s";
-    s.style.animationDelay = (Math.random() * 2) + "s";
-    s.style.fontSize = (0.8 + Math.random() * 1.2) + "rem";
-    el.appendChild(s);
-    setTimeout(() => s.remove(), 7000);
-  }
-}
-
-function burstEmoji(el, emoji, count = 16) {
-  const rect = el.getBoundingClientRect();
-  for (let i = 0; i < count; i++) {
-    const s = document.createElement("span");
-    s.className = "burst-emoji";
-    s.textContent = emoji;
-    s.style.left = rect.left + rect.width / 2 + "px";
-    s.style.top = rect.top + rect.height / 2 + "px";
-    s.style.setProperty("--dx", (Math.random() * 300 - 150) + "px");
-    s.style.setProperty("--dy", (Math.random() * -250 - 50) + "px");
-    document.body.appendChild(s);
-    setTimeout(() => s.remove(), 1600);
-  }
-}
-
-//-------------------------------------------------------------
 // EASTER EGGS
 //-------------------------------------------------------------
 function initEasterEggs() {
   // Zamboni: double-tap the big title
-  const title = document.getElementById("appTitle");
-  let titleTaps = 0, titleTimer = null;
-  title.addEventListener("click", () => {
-    titleTaps++;
-    clearTimeout(titleTimer);
-    titleTimer = setTimeout(() => { titleTaps = 0; }, 2000);
-    if (titleTaps >= 2) {
-      titleTaps = 0;
-      driveZamboni();
-    }
-  });
+  onDoubleTap(document.getElementById("appTitle"), driveZamboni, 2000);
 
   // Konami code: crown rain over the whole page
   const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
@@ -1218,17 +974,9 @@ function initEasterEggs() {
   });
 
   // Forbidden Font: double-tap the fortune
-  const fortune = document.getElementById("fortune");
-  let fTaps = 0, fTimer = null;
-  fortune.addEventListener("click", () => {
-    fTaps++;
-    clearTimeout(fTimer);
-    fTimer = setTimeout(() => { fTaps = 0; }, 1500);
-    if (fTaps >= 2) {
-      fTaps = 0;
-      const on = document.body.classList.toggle("forbidden-font");
-      showToast(on ? "😱 You have unlocked the Forbidden Font." : "😌 Order has been restored.");
-    }
+  onDoubleTap(document.getElementById("fortune"), () => {
+    const on = document.body.classList.toggle("forbidden-font");
+    showToast(on ? "😱 You have unlocked the Forbidden Font." : "😌 Order has been restored.");
   });
 }
 
@@ -1240,20 +988,6 @@ function driveZamboni() {
   document.body.appendChild(z);
   showToast("🧊 ZAMBONI TIME. Fresh ice for everyone.");
   setTimeout(() => z.remove(), 6000);
-}
-
-let toastTimer = null;
-function showToast(msg) {
-  let t = document.getElementById("toast");
-  if (!t) {
-    t = document.createElement("div");
-    t.id = "toast";
-    document.body.appendChild(t);
-  }
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
 }
 
 //-------------------------------------------------------------
@@ -1334,11 +1068,12 @@ function checkSpecialSeed(seed) {
 async function init() {
   renderDailyFlavor();
   renderNextBirthday();
+  renderLastSeason();
   initEasterEggs();
 
   try {
     if (ENABLE_LIVE_STATS) {
-      teams = await fetchLiveTeamStatsViaProxy();
+      teams = await loadJSON("teams.json");
     } else {
       throw new Error("Live stats disabled, using fallback");
     }
@@ -1392,16 +1127,19 @@ async function init() {
   rerender(initialSeed);
 
   try {
-    const saved = await loadResults();
-    const stats = computeScoreboard(saved);
-    const extras = computeExtras(saved);
-    renderBirthday(stats);
-    const persona = computePersonaStats(saved);
+    const loaded = await loadJSON("results.json", []);
+    const saved = Array.isArray(loaded) ? loaded : [];
+    // This page is the current game only; older results live on the archive pages.
+    const season = saved.filter(inCurrentSeason);
+    const stats = computeScoreboard(season);
+    const extras = computeExtras(season);
+    renderBirthday(computeScoreboard(saved)); // candles count the whole career
+    const persona = computePersonaStats(season, ratingMap(allTeams));
+    renderStandingsSub(persona);
     renderStandings(stats, extras, persona);
     renderDroughtSign(persona);
-    renderSessions(saved);
-    const recent = findMostRecentGcdOrLcd(saved);
-    renderBanner(recent, stats);
+    renderSessions(season);
+    renderBanner(findMostRecentGcdOrLcd(season), stats);
   } catch (err) {
     console.warn("Could not compute scoreboard", err.message);
     renderBirthday(null);
