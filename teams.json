@@ -2,11 +2,20 @@
   {
     "name": "Carolina Hurricanes",
     "abbr": "CAR",
-    "pts": 53,
-    "gp": 32,
-    "ppg": 1.65624,
-    "gf": 4.0625,
-    "ga": 2.0625
+    "pts": 55,
+    "gp": 33,
+    "ppg": 1.66666,
+    "gf": 4.18181,
+    "ga": 2.0606
+  },
+  {
+    "name": "Minnesota Wild",
+    "abbr": "MIN",
+    "pts": 52,
+    "gp": 36,
+    "ppg": 1.44444,
+    "gf": 3.5,
+    "ga": 2.5
   },
   {
     "name": "Edmonton Oilers",
@@ -18,22 +27,13 @@
     "ga": 2.69444
   },
   {
-    "name": "Minnesota Wild",
-    "abbr": "MIN",
-    "pts": 50,
-    "gp": 35,
-    "ppg": 1.42856,
-    "gf": 3.51428,
-    "ga": 2.51428
-  },
-  {
     "name": "New Jersey Devils",
     "abbr": "NJD",
     "pts": 50,
-    "gp": 33,
-    "ppg": 1.51514,
-    "gf": 4.15151,
-    "ga": 2.84848
+    "gp": 34,
+    "ppg": 1.47058,
+    "gf": 4.08823,
+    "ga": 2.85294
   },
   {
     "name": "Ottawa Senators",
@@ -47,65 +47,65 @@
   {
     "name": "Vegas Golden Knights",
     "abbr": "VGK",
-    "pts": 45,
-    "gp": 34,
-    "ppg": 1.32352,
-    "gf": 3.44117,
-    "ga": 2.91176
-  },
-  {
-    "name": "Florida Panthers",
-    "abbr": "FLA",
-    "pts": 44,
-    "gp": 34,
-    "ppg": 1.2941,
-    "gf": 3.2647,
-    "ga": 2.82352
+    "pts": 46,
+    "gp": 35,
+    "ppg": 1.31428,
+    "gf": 3.42857,
+    "ga": 2.91428
   },
   {
     "name": "Colorado Avalanche",
     "abbr": "COL",
-    "pts": 44,
-    "gp": 33,
-    "ppg": 1.33332,
-    "gf": 3.75757,
-    "ga": 2.72727
+    "pts": 46,
+    "gp": 34,
+    "ppg": 1.35294,
+    "gf": 3.79411,
+    "ga": 2.73529
+  },
+  {
+    "name": "Florida Panthers",
+    "abbr": "FLA",
+    "pts": 45,
+    "gp": 35,
+    "ppg": 1.2857,
+    "gf": 3.25714,
+    "ga": 2.85714
+  },
+  {
+    "name": "Utah Mammoth",
+    "abbr": "UTA",
+    "pts": 42,
+    "gp": 36,
+    "ppg": 1.16666,
+    "gf": 3.27777,
+    "ga": 3.33333
   },
   {
     "name": "Dallas Stars",
     "abbr": "DAL",
     "pts": 42,
-    "gp": 31,
-    "ppg": 1.35482,
-    "gf": 3.12903,
-    "ga": 2.51612
-  },
-  {
-    "name": "Utah Mammoth",
-    "abbr": "UTA",
-    "pts": 41,
-    "gp": 35,
-    "ppg": 1.17142,
-    "gf": 3.31428,
-    "ga": 3.34285
+    "gp": 32,
+    "ppg": 1.3125,
+    "gf": 3.0625,
+    "ga": 2.53125
   },
   {
     "name": "Nashville Predators",
     "abbr": "NSH",
     "pts": 41,
-    "gp": 33,
-    "ppg": 1.24242,
-    "gf": 3.21212,
-    "ga": 2.81818
+    "gp": 34,
+    "ppg": 1.20588,
+    "gf": 3.17647,
+    "ga": 2.97058
   },
   {
     "name": "Tampa Bay Lightning",
     "abbr": "TBL",
     "pts": 40,
-    "gp": 32,
-    "ppg": 1.25,
-    "gf": 3.1875,
-    "ga": 2.875
+    "gp": 33,
+    "ppg": 1.21212,
+    "gf": 3.15151,
+    "ga": 2.96969
   },
   {
     "name": "Montréal Canadiens",
@@ -117,148 +117,157 @@
     "ga": 2.97142
   },
   {
-    "name": "St. Louis Blues",
-    "abbr": "STL",
-    "pts": 37,
-    "gp": 34,
-    "ppg": 1.08822,
-    "gf": 3.23529,
-    "ga": 3.32352
-  },
-  {
     "name": "Winnipeg Jets",
     "abbr": "WPG",
-    "pts": 37,
-    "gp": 35,
-    "ppg": 1.05714,
-    "gf": 3.08571,
-    "ga": 3.17142
+    "pts": 39,
+    "gp": 36,
+    "ppg": 1.08332,
+    "gf": 3.02777,
+    "ga": 3.11111
   },
   {
     "name": "Boston Bruins",
     "abbr": "BOS",
-    "pts": 37,
-    "gp": 32,
-    "ppg": 1.15624,
-    "gf": 3.4375,
-    "ga": 3.03125
+    "pts": 39,
+    "gp": 33,
+    "ppg": 1.1818,
+    "gf": 3.45454,
+    "ga": 3.0303
+  },
+  {
+    "name": "St. Louis Blues",
+    "abbr": "STL",
+    "pts": 38,
+    "gp": 35,
+    "ppg": 1.0857,
+    "gf": 3.17142,
+    "ga": 3.25714
   },
   {
     "name": "New York Rangers",
     "abbr": "NYR",
-    "pts": 36,
-    "gp": 33,
-    "ppg": 1.0909,
-    "gf": 2.84848,
-    "ga": 3.0909
+    "pts": 38,
+    "gp": 35,
+    "ppg": 1.0857,
+    "gf": 2.82857,
+    "ga": 3.08571
   },
   {
     "name": "New York Islanders",
     "abbr": "NYI",
-    "pts": 35,
-    "gp": 32,
-    "ppg": 1.09374,
-    "gf": 2.8125,
-    "ga": 2.78125
+    "pts": 37,
+    "gp": 34,
+    "ppg": 1.08822,
+    "gf": 2.82352,
+    "ga": 2.82352
   },
   {
     "name": "Buffalo Sabres",
     "abbr": "BUF",
-    "pts": 35,
-    "gp": 33,
-    "ppg": 1.0606,
-    "gf": 3.15151,
-    "ga": 3.27272
-  },
-  {
-    "name": "Anaheim Ducks",
-    "abbr": "ANA",
-    "pts": 35,
-    "gp": 35,
-    "ppg": 1.0,
-    "gf": 3.68571,
-    "ga": 3.77142
-  },
-  {
-    "name": "Washington Capitals",
-    "abbr": "WSH",
-    "pts": 34,
-    "gp": 30,
-    "ppg": 1.13332,
-    "gf": 3.73333,
-    "ga": 3.4
+    "pts": 37,
+    "gp": 34,
+    "ppg": 1.08822,
+    "gf": 3.17647,
+    "ga": 3.2647
   },
   {
     "name": "San Jose Sharks",
     "abbr": "SJS",
-    "pts": 33,
+    "pts": 37,
+    "gp": 38,
+    "ppg": 0.97368,
+    "gf": 2.78947,
+    "ga": 3.76315
+  },
+  {
+    "name": "Anaheim Ducks",
+    "abbr": "ANA",
+    "pts": 37,
     "gp": 36,
-    "ppg": 0.91666,
-    "gf": 2.72222,
-    "ga": 3.83333
+    "ppg": 1.02776,
+    "gf": 3.69444,
+    "ga": 3.72222
+  },
+  {
+    "name": "Washington Capitals",
+    "abbr": "WSH",
+    "pts": 36,
+    "gp": 31,
+    "ppg": 1.16128,
+    "gf": 3.70967,
+    "ga": 3.32258
   },
   {
     "name": "Seattle Kraken",
     "abbr": "SEA",
-    "pts": 32,
-    "gp": 31,
-    "ppg": 1.03224,
-    "gf": 3.19354,
-    "ga": 3.6129
-  },
-  {
-    "name": "Calgary Flames",
-    "abbr": "CGY",
-    "pts": 30,
-    "gp": 34,
-    "ppg": 0.88234,
-    "gf": 2.5,
-    "ga": 3.55882
+    "pts": 34,
+    "gp": 32,
+    "ppg": 1.0625,
+    "gf": 3.34375,
+    "ga": 3.5625
   },
   {
     "name": "Philadelphia Flyers",
     "abbr": "PHI",
+    "pts": 32,
+    "gp": 36,
+    "ppg": 0.88888,
+    "gf": 2.63888,
+    "ga": 3.19444
+  },
+  {
+    "name": "Calgary Flames",
+    "abbr": "CGY",
+    "pts": 31,
+    "gp": 35,
+    "ppg": 0.8857,
+    "gf": 2.51428,
+    "ga": 3.57142
+  },
+  {
+    "name": "Pittsburgh Penguins",
+    "abbr": "PIT",
+    "pts": 30,
+    "gp": 34,
+    "ppg": 0.88234,
+    "gf": 3.0,
+    "ga": 3.38235
+  },
+  {
+    "name": "Toronto Maple Leafs",
+    "abbr": "TOR",
     "pts": 30,
     "gp": 35,
     "ppg": 0.85714,
-    "gf": 2.6,
-    "ga": 3.22857
+    "gf": 2.94285,
+    "ga": 3.28571
   },
   {
     "name": "Columbus Blue Jackets",
     "abbr": "CBJ",
     "pts": 29,
-    "gp": 31,
-    "ppg": 0.93548,
-    "gf": 2.51612,
-    "ga": 3.03225
-  },
-  {
-    "name": "Toronto Maple Leafs",
-    "abbr": "TOR",
-    "pts": 29,
-    "gp": 34,
-    "ppg": 0.85294,
-    "gf": 2.97058,
-    "ga": 3.29411
-  },
-  {
-    "name": "Pittsburgh Penguins",
-    "abbr": "PIT",
-    "pts": 28,
-    "gp": 33,
-    "ppg": 0.84848,
-    "gf": 2.90909,
-    "ga": 3.42424
+    "gp": 32,
+    "ppg": 0.90624,
+    "gf": 2.5,
+    "ga": 3.1875
   },
   {
     "name": "Los Angeles Kings",
     "abbr": "LAK",
     "pts": 28,
-    "gp": 30,
-    "ppg": 0.93332,
-    "gf": 2.96666,
-    "ga": 3.26666
+    "gp": 31,
+    "ppg": 0.90322,
+    "gf": 2.87096,
+    "ga": 3.25806
+  },
+  {
+    "name": "Detroit Red Wings",
+    "abbr": "DET",
+    "pts": 27,
+    "gp": 33,
+    "ppg": 0.81818,
+    "gf": 2.51515,
+    "ga": 3.0909
   },
   {
     "name": "Chicago Blackhawks",
@@ -270,21 +279,12 @@
     "ga": 3.85294
   },
   {
-    "name": "Detroit Red Wings",
-    "abbr": "DET",
-    "pts": 25,
-    "gp": 32,
-    "ppg": 0.78124,
-    "gf": 2.5,
-    "ga": 3.1875
-  },
-  {
     "name": "Vancouver Canucks",
     "abbr": "VAN",
     "pts": 16,
-    "gp": 35,
-    "ppg": 0.45714,
-    "gf": 2.6,
-    "ga": 4.37142
+    "gp": 37,
+    "ppg": 0.43242,
+    "gf": 2.56756,
+    "ga": 4.37837
   }
 ]
